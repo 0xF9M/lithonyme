@@ -1,0 +1,45 @@
+services:
+  app:
+    build: .
+    image: lithonyme:latest
+    container_name: lithonyme
+    restart: unless-stopped
+    environment:
+      DB_PATH: "/data/lithonyme.db"
+      # Max long side before analysis (RAM / speed). 1024 is a good tradeoff.
+      MAX_SIDE: "1024"
+      # Max upload size, in MB.
+      MAX_UPLOAD_MB: "15"
+      # Uncomment to protect analyze / save / delete: the frontend asks for this
+      # token once and remembers it.
+      # API_TOKEN: "change-me"
+    volumes:
+      - ./data:/data        # SQLite DB. Backup = copy this folder.
+    ports:
+      - "8000:8000"
+    # On a small VPS, json-file logs are often what fills up the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  # Automatic HTTPS on a VPS with a domain (optional):
+  #   1) domain -> VPS IP  2) edit the Caddyfile  3) docker compose --profile tls up -d
+  caddy:
+    image: caddy:2
+    container_name: lithonyme-caddy
+    restart: unless-stopped
+    profiles: ["tls"]
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

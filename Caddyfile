@@ -1,0 +1,8 @@
+# Replace with your domain (Caddy obtains the Let's Encrypt cert for it).
+cailloux.exemple.com {
+	reverse_proxy app:8000
+	encode gzip
+	request_body {
+		max_size 16MB
+	}
+}
