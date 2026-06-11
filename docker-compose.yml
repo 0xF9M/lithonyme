@@ -16,7 +16,10 @@ services:
     volumes:
       - ./data:/data        # SQLite DB. Backup = copy this folder.
     ports:
-      - "8000:8000"
+      # Loopback only: reached by the host's Caddy (reverse_proxy localhost:4918),
+      # never exposed publicly in clear text. Host port 4918 (8000 was taken by
+      # another stack); container always listens on 8000.
+      - "127.0.0.1:4918:8000"
     # On a small VPS, json-file logs are often what fills up the disk.
     logging:
       driver: json-file
